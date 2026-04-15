@@ -3,139 +3,624 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stellar Seat Booking</title>
+    <title>Book My Ticket — ChaiCode Cinema</title>
+    <meta name="description" content="Book movie seats securely with ChaiCode Cinema. Browse movies, register or login, and reserve your seat." />
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap");
-      body {
-        font-family: "Outfit", sans-serif;
-        background-color: #0f172a;
-        color: #f8fafc;
-      }
+      @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
+      * { box-sizing: border-box; }
+      body { font-family: "Outfit", sans-serif; background-color: #0f172a; color: #f8fafc; }
+      .glass { background: rgba(30,41,59,0.7); backdrop-filter: blur(16px); border: 1px solid rgba(99,102,241,0.15); }
+      .glass-dark { background: rgba(15,23,42,0.8); backdrop-filter: blur(12px); border: 1px solid rgba(99,102,241,0.1); }
+      .btn-primary { background: linear-gradient(135deg,#6366f1,#8b5cf6); transition: all 0.25s ease; }
+      .btn-primary:hover { background: linear-gradient(135deg,#4f46e5,#7c3aed); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+      .btn-primary:active { transform: translateY(0); }
+      .btn-secondary { background: linear-gradient(135deg,#10b981,#059669); transition: all 0.25s ease; }
+      .btn-secondary:hover { background: linear-gradient(135deg,#059669,#047857); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+      .input-field { background: rgba(15,23,42,0.9); border: 1px solid rgba(99,102,241,0.25); color: #f8fafc; transition: border-color 0.2s, box-shadow 0.2s; }
+      .input-field:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+      .input-field::placeholder { color: #475569; }
+      .seat-available { background: linear-gradient(135deg,#10b981,#059669); border: 2px solid #34d399; box-shadow: 0 0 18px rgba(16,185,129,0.35); cursor: pointer; transition: all 0.25s ease; }
+      .seat-available:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 10px 28px rgba(16,185,129,0.55); }
+      .seat-available:active { transform: scale(0.96); }
+      .seat-booked { background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.3); cursor: not-allowed; }
+      .seat-mine { background: linear-gradient(135deg,#f59e0b,#d97706); border: 2px solid #fbbf24; box-shadow: 0 0 18px rgba(245,158,11,0.4); }
+      .movie-card { background: rgba(15,23,42,0.8); border: 1px solid rgba(99,102,241,0.12); border-radius: 20px; overflow: hidden; transition: all 0.3s ease; cursor: pointer; }
+      .movie-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(99,102,241,0.25); border-color: rgba(99,102,241,0.4); }
+      .movie-card:hover .book-btn { opacity: 1; transform: translateY(0); }
+      .book-btn { opacity: 0; transform: translateY(8px); transition: all 0.25s ease; }
+      .poster-placeholder { background: linear-gradient(135deg,#1e1b4b,#312e81); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+      .toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 22px; border-radius: 14px; font-weight: 600; font-size: 0.9rem; z-index: 9999; transform: translateX(120%); transition: transform 0.35s cubic-bezier(.34,1.56,.64,1); max-width: 340px; }
+      .toast.show { transform: translateX(0); }
+      .toast.success { background: linear-gradient(135deg,#059669,#047857); border: 1px solid #34d399; }
+      .toast.error { background: linear-gradient(135deg,#dc2626,#b91c1c); border: 1px solid #f87171; }
+      .tab-btn { transition: all 0.2s ease; }
+      .tab-btn.active { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white; }
+      .screen { background: linear-gradient(180deg,rgba(99,102,241,0.5) 0%,rgba(99,102,241,0.05) 100%); }
+      .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+      @keyframes fadeIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+      .fade-in { animation: fadeIn 0.4s ease forwards; }
+      @keyframes pulse-glow { 0%,100% { box-shadow:0 0 18px rgba(16,185,129,0.35); } 50% { box-shadow:0 0 30px rgba(16,185,129,0.6); } }
+      .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+      .section { display: none; }
+      .section.active { display: block; }
     </style>
   </head>
-  <body
-    class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
-  >
-    <div
-      class="max-w-7xl w-full bg-slate-800/80 backdrop-blur-xl rounded-3xl shadow-2xl p-10 border border-slate-700/50"
-    >
-      <div class="text-center mb-10">
-        <h1
-          class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4 tracking-tight"
-        >
-          ChaiCode Cinema - Now Showing<br />
-          <br />
-          <span class="text-red-400">
-            <span class="font-bold">Dhurandhar The Revenge</span>
-          </span>
-        </h1>
-        <p class="text-slate-400 text-lg">Jassi ko ghar ki yaad kyu nhi aai?</p>
-      </div>
+  <body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
 
-      <div class="flex justify-center mb-10">
-        <div
-          class="bg-slate-900/50 rounded-full px-6 py-3 border border-slate-700 flex gap-8 items-center"
-        >
-          <div class="flex items-center gap-3">
-            <div
-              class="w-4 h-4 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)]"
-            ></div>
-            <span class="text-slate-300 font-medium tracking-wide"
-              >Available</span
-            >
-          </div>
-          <div class="w-px h-6 bg-slate-700"></div>
-          <div class="flex items-center gap-3">
-            <div
-              class="w-4 h-4 rounded-full bg-rose-500/20 border border-rose-500/50"
-            ></div>
-            <span class="text-slate-400 font-medium tracking-wide">Booked</span>
-          </div>
-        </div>
-      </div>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="glass-dark sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+      <button onclick="goHome()" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg font-bold shadow-lg">🎬</div>
+        <span class="text-lg font-bold text-white tracking-tight group-hover:text-indigo-300 transition-colors">ChaiCode <span class="text-indigo-400">Cinema</span></span>
+      </button>
+      <div id="nav-auth" class="flex items-center gap-3"></div>
+    </nav>
 
-      <div class="flex justify-center">
-        <div
-          class="bg-slate-900/40 p-8 rounded-2xl border border-slate-700/50 shadow-inner"
-        >
-          <table
-            id="tbl"
-            class="border-separate border-spacing-4 mx-auto"
-          ></table>
-        </div>
+    <!-- ===== BREADCRUMB ===== -->
+    <div id="breadcrumb" class="hidden px-6 py-3 max-w-7xl mx-auto">
+      <div class="flex items-center gap-2 text-sm text-slate-500">
+        <button onclick="goHome()" class="hover:text-indigo-400 transition-colors">🏠 Home</button>
+        <span id="breadcrumb-sep" class="hidden">›</span>
+        <span id="breadcrumb-movie" class="text-slate-300 hidden"></span>
+        <span id="breadcrumb-auth-label" class="text-slate-300 hidden">Login / Register</span>
+        <span id="breadcrumb-book-label" class="text-slate-300 hidden">Book Seats</span>
       </div>
     </div>
 
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+      <!-- =================== SECTION 1: MOVIES =================== -->
+      <div id="movies-section" class="section active fade-in">
+        <div class="text-center mb-12">
+          <h1 class="text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">Now Showing</h1>
+          <p class="text-slate-400 text-lg">Pick a movie and book your seat</p>
+        </div>
+        <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- =================== SECTION 2: AUTH =================== -->
+      <div id="auth-section" class="section fade-in">
+        <div class="max-w-md mx-auto">
+
+          <!-- Movie mini-banner -->
+          <div id="auth-movie-banner" class="glass rounded-2xl p-4 mb-6 flex items-center gap-4">
+            <div class="w-12 h-16 rounded-xl poster-placeholder flex-shrink-0 text-2xl">🎥</div>
+            <div>
+              <p class="text-slate-400 text-xs mb-1">You selected</p>
+              <p id="auth-movie-title" class="text-white font-bold text-lg"></p>
+              <p id="auth-movie-meta" class="text-slate-400 text-xs"></p>
+            </div>
+          </div>
+
+          <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-white mb-2">Welcome 👋</h2>
+            <p class="text-slate-400">Login or register to book your seat</p>
+          </div>
+
+          <!-- Tab Switcher -->
+          <div class="glass-dark rounded-2xl p-1.5 flex mb-6">
+            <button id="tab-login" onclick="showTab('login')" class="tab-btn active flex-1 py-2.5 rounded-xl text-sm font-semibold text-white">Login</button>
+            <button id="tab-register" onclick="showTab('register')" class="tab-btn flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-400">Register</button>
+          </div>
+
+          <!-- Login Form -->
+          <div id="form-login" class="glass rounded-2xl p-7">
+            <h3 class="text-xl font-bold text-white mb-6">Sign In</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-slate-400 mb-1.5 font-medium">Email</label>
+                <input id="login-email" type="email" placeholder="you@example.com" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-400 mb-1.5 font-medium">Password</label>
+                <input id="login-password" type="password" placeholder="••••••••" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+              </div>
+              <button onclick="handleLogin()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm mt-2">Sign In →</button>
+            </div>
+            <p id="login-error" class="text-red-400 text-sm mt-4 hidden"></p>
+          </div>
+
+          <!-- Register Form -->
+          <div id="form-register" class="glass rounded-2xl p-7 hidden">
+            <h3 class="text-xl font-bold text-white mb-6">Create Account</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm text-slate-400 mb-1.5 font-medium">Username</label>
+                <input id="reg-username" type="text" placeholder="johndoe" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-400 mb-1.5 font-medium">Email</label>
+                <input id="reg-email" type="email" placeholder="you@example.com" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm text-slate-400 mb-1.5 font-medium">Password <span class="text-slate-500 font-normal">(min 6 chars)</span></label>
+                <input id="reg-password" type="password" placeholder="••••••••" class="input-field w-full px-4 py-3 rounded-xl text-sm" />
+              </div>
+              <button onclick="handleRegister()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold text-sm mt-2">Create Account →</button>
+            </div>
+            <p id="reg-error" class="text-red-400 text-sm mt-4 hidden"></p>
+            <p id="reg-success" class="text-emerald-400 text-sm mt-4 hidden"></p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- =================== SECTION 3: BOOKING =================== -->
+      <div id="booking-section" class="section fade-in">
+
+        <!-- Movie Info Banner -->
+        <div id="booking-movie-banner" class="glass rounded-3xl p-6 mb-8 flex flex-col md:flex-row items-start md:items-center gap-5">
+          <div id="booking-poster" class="w-16 h-24 rounded-xl flex-shrink-0 overflow-hidden poster-placeholder">
+            <!-- poster or placeholder -->
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap gap-2 mb-2">
+              <span class="badge bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Now Showing</span>
+              <span id="bk-language" class="badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"></span>
+              <span id="bk-rating" class="badge bg-amber-500/20 text-amber-300 border border-amber-500/30"></span>
+            </div>
+            <h1 id="bk-title" class="text-2xl md:text-3xl font-bold text-white mb-1"></h1>
+            <p id="bk-meta" class="text-slate-400 text-sm mb-1"></p>
+            <p id="bk-desc" class="text-slate-500 text-sm italic"></p>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p id="bk-showing" class="text-indigo-300 font-semibold text-sm"></p>
+            <p class="text-slate-500 text-xs mt-1">Screen 1 · Dolby Atmos</p>
+          </div>
+        </div>
+
+        <!-- Legend + Stats -->
+        <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+          <div class="glass-dark rounded-full px-5 py-2.5 flex gap-6 items-center text-sm">
+            <div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-emerald-500"></div><span class="text-slate-300 font-medium">Available</span></div>
+            <div class="w-px h-4 bg-slate-700"></div>
+            <div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-rose-500/30 border border-rose-500/50"></div><span class="text-slate-400 font-medium">Booked</span></div>
+            <div class="w-px h-4 bg-slate-700"></div>
+            <div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-amber-500"></div><span class="text-amber-300 font-medium">Your Seat</span></div>
+          </div>
+          <div id="seat-stats" class="text-slate-400 text-sm font-medium">Loading...</div>
+        </div>
+
+        <!-- Screen -->
+        <div class="screen h-3 rounded-full mx-auto max-w-lg mb-3 opacity-60"></div>
+        <p class="text-center text-slate-600 text-xs mb-8 tracking-widest uppercase">Screen</p>
+
+        <!-- Seat Grid -->
+        <div class="glass-dark rounded-3xl p-6 md:p-8 shadow-inner overflow-x-auto">
+          <table id="tbl" class="border-separate border-spacing-3 mx-auto"></table>
+        </div>
+
+        <!-- My Booking Info -->
+        <div id="my-booking-info" class="hidden mt-6 glass rounded-2xl p-5 border border-amber-500/20">
+          <p class="text-amber-300 font-semibold text-sm">🎟️ Your Bookings <span class="text-slate-500 font-normal text-xs">(click a seat to cancel)</span></p>
+          <p id="my-booking-detail" class="text-white font-bold text-lg mt-1"></p>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
     <script>
-      async function run() {
-        const tbl = document.getElementById("tbl");
-        const res = await fetch("/seats");
-        const resarray = await res.json();
-        const j = resarray.sort((a, b) => a.id - b.id);
-        let tr;
-        for (let i = 0; i < j.length; i++) {
-          if (i % 8 === 0) tr = document.createElement("tr");
+      // =====================================================
+      //  STATE
+      // =====================================================
+      let currentUser = null;
+      let authToken   = null;
+      let selectedMovie = null;
+      let myBookings = [];
+      const MAX_SEATS = 4;
 
-          const td = document.createElement("td");
+      // =====================================================
+      //  INIT
+      // =====================================================
+      async function init() {
+        const savedToken = localStorage.getItem("bmt_token");
+        const savedUser  = localStorage.getItem("bmt_user");
 
-          // Base aesthetic classes - added 'relative group' for tooltip positioning
-          const baseClasses =
-            "w-32 h-32 rounded-2xl text-center align-middle text-2xl font-bold transition-all duration-300 select-none relative group";
-
-          if (j[i].isbooked) {
-            td.className = `${baseClasses} bg-rose-500/10 text-rose-500/60 border border-rose-500/20 cursor-not-allowed`;
-            td.innerHTML = `
-                    <span class="relative z-10">${j[i].id}</span>
-                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-slate-900 border border-slate-700 text-sm text-slate-300 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap shadow-2xl z-50 pointer-events-none font-normal shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
-                        Booked by: <span class="font-bold text-white ml-1">${j[i].name}</span>
-                        <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] border-[6px] border-transparent border-t-slate-700"></div>
-                        <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[2px] border-[5px] border-transparent border-t-slate-900"></div>
-                    </div>
-                `;
-          } else {
-            td.className = `${baseClasses} bg-emerald-500 text-white border-2 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer hover:bg-emerald-400 hover:-translate-y-1.5 hover:shadow-[0_10px_25px_rgba(16,185,129,0.5)] active:scale-95 active:shadow-[0_0_10px_rgba(16,185,129,0.3)]`;
-            td.innerHTML = `<span class="relative z-10">${j[i].id}</span>`;
+        if (savedToken && savedUser) {
+          authToken   = savedToken;
+          currentUser = JSON.parse(savedUser);
+          try {
+            const res = await fetch("/auth/me", { headers: { Authorization: `Bearer ${authToken}` } });
+            if (!res.ok) { 
+              showToast("Session expired. Please log in again.", "error");
+              logout(true); 
+            }
+          } catch { 
+            showToast("Session error.", "error");
+            logout(true); 
           }
+        }
+        renderNav();
+        loadMovies();
+        showSection("movies");
+      }
 
-          td.addEventListener("click", async function (e) {
-            const currentTd = e.currentTarget;
-            if (currentTd.classList.contains("cursor-not-allowed")) {
-              return; // Seat is already taken
-            }
+      // =====================================================
+      //  SECTION SWITCHING
+      // =====================================================
+      function showSection(name) {
+        ["movies","auth","booking"].forEach(s =>
+          document.getElementById(s + "-section").classList.remove("active")
+        );
+        document.getElementById(name + "-section").classList.add("active");
+        updateBreadcrumb(name);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
 
-            try {
-              const id = j[i].id; // Safe from loop closure
-              const name = prompt("Enter your name");
-              if (!name) return;
+      function updateBreadcrumb(section) {
+        const bc = document.getElementById("breadcrumb");
+        const sep = document.getElementById("breadcrumb-sep");
+        const movieLabel = document.getElementById("breadcrumb-movie");
+        const authLabel  = document.getElementById("breadcrumb-auth-label");
+        const bookLabel  = document.getElementById("breadcrumb-book-label");
 
-              const res = await fetch(`/${id}/${name}`, { method: "PUT" });
-              const data = await res.json();
+        // reset
+        [sep, movieLabel, authLabel, bookLabel].forEach(el => el.classList.add("hidden"));
 
-              if (data.error) {
-                alert("FAILED! Couldn't book! already booked.");
-              } else {
-                alert("Booked successfully!");
-                // Visually transition to booked state upon success
-                currentTd.className = `${baseClasses} bg-rose-500/10 text-rose-500/60 border border-rose-500/20 cursor-not-allowed`;
-                currentTd.innerHTML = `
-                            <span class="relative z-10">${id}</span>
-                            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-4 py-2 bg-slate-900 border border-slate-700 text-sm text-slate-300 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap shadow-2xl z-50 pointer-events-none font-normal shadow-[0_10px_25px_rgba(0,0,0,0.5)]">
-                                Booked by: <span class="font-bold text-white ml-1">${name}</span>
-                                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[1px] border-[6px] border-transparent border-t-slate-700"></div>
-                                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-[2px] border-[5px] border-transparent border-t-slate-900"></div>
-                            </div>
-                        `;
+        if (section === "movies") {
+          bc.classList.add("hidden");
+          return;
+        }
+        bc.classList.remove("hidden");
+        sep.classList.remove("hidden");
+        if (selectedMovie) {
+          movieLabel.textContent = selectedMovie.title;
+          movieLabel.classList.remove("hidden");
+        }
+        if (section === "auth") authLabel.classList.remove("hidden");
+        if (section === "booking") bookLabel.classList.remove("hidden");
+      }
+
+      function goHome() {
+        showSection("movies");
+      }
+
+      // =====================================================
+      //  NAVBAR
+      // =====================================================
+      function renderNav() {
+        const el = document.getElementById("nav-auth");
+        if (currentUser) {
+          el.innerHTML = `
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xs font-bold text-white">${currentUser.username[0].toUpperCase()}</div>
+              <span class="text-slate-300 text-sm font-medium hidden sm:block">${currentUser.username}</span>
+            </div>
+            <button onclick="logout()" class="glass-dark px-4 py-2 rounded-xl text-slate-300 text-sm font-medium hover:text-white transition-colors">Logout</button>
+          `;
+        } else {
+          el.innerHTML = `
+            <span class="text-slate-400 text-sm hidden sm:block">Browse movies below</span>
+          `;
+        }
+      }
+
+      // =====================================================
+      //  MOVIES
+      // =====================================================
+      async function loadMovies() {
+        const grid = document.getElementById("movies-grid");
+        grid.innerHTML = `<div class="col-span-3 text-center text-slate-500 py-20">Loading movies...</div>`;
+        try {
+          const res = await fetch("/api/movies");
+          const movies = await res.json();
+          renderMovies(movies);
+        } catch {
+          grid.innerHTML = `<div class="col-span-3 text-center text-rose-400 py-20">Failed to load movies.</div>`;
+        }
+      }
+
+      function renderMovies(movies) {
+        const grid = document.getElementById("movies-grid");
+        grid.innerHTML = "";
+        movies.forEach(movie => {
+          const card = document.createElement("div");
+          card.className = "movie-card group";
+          card.onclick = () => onMovieClick(movie);
+
+          // Star rating display
+          const stars = "⭐".repeat(Math.round(movie.rating / 2));
+
+          card.innerHTML = `
+            <!-- Poster -->
+            <div class="h-85 poster-placeholder relative overflow-hidden">
+              ${movie.image
+                ? `<img src="${movie.image}" alt="${movie.title}" class="w-full h-full object-fit" onerror="this.parentElement.innerHTML='<div class=\\'flex flex-col items-center justify-center h-full gap-3\\'><span class=\\'text-5xl\\'>🎬</span><span class=\\'text-slate-500 text-sm\\'>Add poster URL</span></div>'" />`
+                : `<div class="flex flex-col items-center justify-center h-full gap-3">
+                     <span class="text-5xl">🎬</span>
+                     <span class="text-slate-500 text-sm font-medium">Add poster URL</span>
+                   </div>`
               }
-            } catch (ex) {
-              alert("error booking " + ex);
+              <!-- Rating chip -->
+              <div class="absolute top-3 right-3 bg-black/60 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-bold text-amber-300">
+                ⭐ ${movie.rating}
+              </div>
+              <!-- Genre chip -->
+              <div class="absolute top-3 left-3 bg-indigo-600/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-white">
+                ${movie.genre.split(" / ")[0]}
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="p-5">
+              <h2 class="text-xl font-bold text-white mb-1 leading-tight">${movie.title}</h2>
+              <p class="text-slate-400 text-sm mb-1">${movie.genre} · ${movie.duration}</p>
+              <p class="text-slate-500 text-xs italic mb-4">${movie.description}</p>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-indigo-300 text-sm font-semibold">${movie.showing}</p>
+                  <p class="text-slate-500 text-xs">${movie.language}</p>
+                </div>
+                <div class="book-btn btn-primary px-5 py-2.5 rounded-xl text-white text-sm font-bold">
+                  Book Now →
+                </div>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function onMovieClick(movie) {
+        selectedMovie = movie;
+
+        if (currentUser) {
+          // Already logged in → go straight to booking
+          showBookingFor(movie);
+        } else {
+          // Not logged in → show auth with movie context
+          showAuthFor(movie);
+        }
+      }
+
+      // =====================================================
+      //  AUTH SECTION
+      // =====================================================
+      function showAuthFor(movie) {
+        document.getElementById("auth-movie-title").textContent = movie.title;
+        document.getElementById("auth-movie-meta").textContent = `${movie.genre} · ${movie.showing}`;
+        showSection("auth");
+      }
+
+      function showTab(tab) {
+        const isLogin = tab === "login";
+        document.getElementById("tab-login").classList.toggle("active", isLogin);
+        document.getElementById("tab-register").classList.toggle("active", !isLogin);
+        document.getElementById("tab-login").classList.toggle("text-white", isLogin);
+        document.getElementById("tab-login").classList.toggle("text-slate-400", !isLogin);
+        document.getElementById("tab-register").classList.toggle("text-white", !isLogin);
+        document.getElementById("tab-register").classList.toggle("text-slate-400", isLogin);
+        document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+        document.getElementById("form-register").classList.toggle("hidden", isLogin);
+      }
+
+      async function handleLogin() {
+        const email    = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const errEl    = document.getElementById("login-error");
+        errEl.classList.add("hidden");
+
+        if (!email || !password) { errEl.textContent = "Please fill in all fields."; errEl.classList.remove("hidden"); return; }
+
+        try {
+          const res  = await fetch("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+          const data = await res.json();
+          if (!res.ok) { errEl.textContent = data.error || "Login failed."; errEl.classList.remove("hidden"); return; }
+
+          authToken   = data.token;
+          currentUser = data.user;
+          localStorage.setItem("bmt_token", authToken);
+          localStorage.setItem("bmt_user", JSON.stringify(currentUser));
+          renderNav();
+          showToast("Welcome back, " + currentUser.username + "! 🎬", "success");
+          if (selectedMovie) showBookingFor(selectedMovie);
+          else { loadMovies(); showSection("movies"); }
+        } catch {
+          errEl.textContent = "Network error. Is the server running?";
+          errEl.classList.remove("hidden");
+        }
+      }
+
+      async function handleRegister() {
+        const username = document.getElementById("reg-username").value.trim();
+        const email    = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
+        const errEl    = document.getElementById("reg-error");
+        const okEl     = document.getElementById("reg-success");
+        errEl.classList.add("hidden");
+        okEl.classList.add("hidden");
+
+        if (!username || !email || !password) { errEl.textContent = "Please fill in all fields."; errEl.classList.remove("hidden"); return; }
+
+        try {
+          const res  = await fetch("/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, email, password }) });
+          const data = await res.json();
+          if (!res.ok) { errEl.textContent = data.error || "Registration failed."; errEl.classList.remove("hidden"); return; }
+
+          okEl.textContent = "✅ Registered! Switching to login...";
+          okEl.classList.remove("hidden");
+          document.getElementById("reg-username").value = "";
+          document.getElementById("reg-email").value    = "";
+          document.getElementById("reg-password").value = "";
+          setTimeout(() => showTab("login"), 1600);
+        } catch {
+          errEl.textContent = "Network error. Is the server running?";
+          errEl.classList.remove("hidden");
+        }
+      }
+
+      function logout(silent = false) {
+        authToken   = null;
+        currentUser = null;
+        myBookings  = [];
+        localStorage.removeItem("bmt_token");
+        localStorage.removeItem("bmt_user");
+        renderNav();
+        if (!silent) showToast("Logged out successfully.", "success");
+        showSection("movies");
+      }
+
+      // =====================================================
+      //  BOOKING SECTION
+      // =====================================================
+      function showBookingFor(movie) {
+        // Populate movie banner
+        const posterEl = document.getElementById("booking-poster");
+        if (movie.image) {
+          posterEl.innerHTML = `<img src="${movie.image}" alt="${movie.title}" class="w-full h-full object-cover" onerror="this.parentElement.className='w-16 h-24 rounded-xl flex-shrink-0 poster-placeholder'; this.parentElement.innerHTML='<span style=\\'font-size:1.8rem\\'>🎥</span>';" />`;
+          posterEl.className = "w-16 h-24 rounded-xl flex-shrink-0 overflow-hidden";
+        } else {
+          posterEl.className = "w-16 h-24 rounded-xl flex-shrink-0 poster-placeholder";
+          posterEl.innerHTML = `<span style="font-size:1.8rem">🎥</span>`;
+        }
+
+        document.getElementById("bk-title").textContent   = movie.title;
+        document.getElementById("bk-meta").textContent    = `${movie.genre} · ${movie.duration}`;
+        document.getElementById("bk-desc").textContent    = movie.description;
+        document.getElementById("bk-showing").textContent = movie.showing;
+        document.getElementById("bk-language").textContent = movie.language;
+        document.getElementById("bk-rating").textContent  = `⭐ ${movie.rating}`;
+
+        showSection("booking");
+        loadSeats();
+      }
+
+      async function loadSeats() {
+        myBookings = [];
+        try {
+          const myRes = await fetch("/api/bookings/mine", { headers: { Authorization: `Bearer ${authToken}` } });
+          if (myRes.ok) {
+            const myData = await myRes.json();
+            myBookings = myData.bookings;
+            updateBookingInfoPanel();
+          }
+        } catch {}
+
+        const res = await fetch(`/api/movies/${selectedMovie.id}/seats`);
+        const seatsArray = await res.json();
+        const sorted = seatsArray.sort((a, b) => a.seat_number - b.seat_number);
+
+        const tbl = document.getElementById("tbl");
+        tbl.innerHTML = "";
+
+        const total     = sorted.length;
+        const booked    = sorted.filter(s => s.isbooked).length;
+        const available = total - booked;
+        document.getElementById("seat-stats").innerHTML =
+          `<span class="text-emerald-400 font-bold">${available}</span> available · <span class="text-rose-400 font-bold">${booked}</span> booked · ${total} total`;
+
+        const cols = 8;
+        let tr;
+        for (let i = 0; i < sorted.length; i++) {
+          if (i % cols === 0) tr = document.createElement("tr");
+          const td   = document.createElement("td");
+          const seat = sorted[i];
+          const isMyBooking = myBookings.some(b => b.id === seat.id);
+          const base = "w-12 h-12 sm:w-14 sm:h-14 rounded-xl text-center align-middle text-base font-bold transition-all duration-250 select-none relative group";
+
+          if (isMyBooking) {
+            td.className = `${base} seat-mine cursor-pointer`;
+            td.title     = "Your seat — click to cancel";
+            td.innerHTML = `
+              <span class="relative z-10 text-white">${seat.seat_number}</span>
+              <div class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 flex items-center justify-center text-xs">✓</div>
+              <div class="absolute inset-0 rounded-xl flex items-center justify-center bg-rose-900/80 text-rose-300 text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity duration-200">✕</div>`;
+            td.addEventListener("click", () => unbookSeat(seat.id));
+          } else if (seat.isbooked) {
+            td.className = `${base} seat-booked`;
+            td.innerHTML = `
+              <span class="relative z-10 text-rose-400/60">${seat.seat_number}</span>
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-slate-900 border border-slate-700 text-xs text-slate-300 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 pointer-events-none">
+                Booked by: <span class="font-bold text-white ml-1">${seat.name || "Unknown"}</span>
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-slate-700"></div>
+              </div>`;
+          } else {
+            const movieBookings = myBookings.filter(b => b.movie_id === selectedMovie?.id);
+            if (movieBookings.length >= MAX_SEATS) {
+              td.className = `${base} seat-available opacity-40 cursor-not-allowed`;
+              td.title     = `Max ${MAX_SEATS} seats reached for this movie`;
+              td.innerHTML = `<span class="relative z-10 text-white">${seat.seat_number}</span>`;
+            } else {
+              td.className = `${base} seat-available pulse-glow`;
+              td.innerHTML = `<span class="relative z-10 text-white">${seat.seat_number}</span>`;
+              td.addEventListener("click", () => bookSeat(seat.id, seat.seat_number));
             }
-          });
+          }
           tr.appendChild(td);
           tbl.appendChild(tr);
         }
       }
-      run();
+
+      function updateBookingInfoPanel() {
+        const infoEl   = document.getElementById("my-booking-info");
+        const detailEl = document.getElementById("my-booking-detail");
+        const movieBookings = myBookings.filter(b => b.movie_id === selectedMovie?.id);
+
+        if (movieBookings.length > 0) {
+          const seatList  = movieBookings.map(b => `#${b.seat_number}`).join(", ");
+          const remaining = MAX_SEATS - movieBookings.length;
+          detailEl.innerHTML = `This Movie: <span class="text-amber-300">${seatList}</span>&nbsp;<span class="text-slate-400 text-sm font-normal">(${movieBookings.length}/${MAX_SEATS} · ${remaining} slot${remaining !== 1 ? "s" : ""} left)</span>`;
+          infoEl.classList.remove("hidden");
+        } else {
+          infoEl.classList.add("hidden");
+        }
+      }
+
+      async function bookSeat(seatId, seatNumber) {
+        const movieBookings = myBookings.filter(b => b.movie_id === selectedMovie?.id);
+        if (!confirm(`Book Seat #${seatNumber} as ${currentUser.username}? (${movieBookings.length + 1}/${MAX_SEATS})`)) return;
+        try {
+          const res  = await fetch(`/api/seats/${seatId}/book`, { method: "PUT", headers: { Authorization: `Bearer ${authToken}` } });
+          const data = await res.json();
+          if (!res.ok) { showToast(data.error || "Booking failed.", "error"); return; }
+          myBookings.push(data.seat);
+          showToast(`🎟️ Seat #${seatNumber} booked!`, "success");
+          loadSeats();
+        } catch { showToast("Network error.", "error"); }
+      }
+
+      async function unbookSeat(seatId) {
+        let seatNumber = myBookings.find(b => b.id === seatId)?.seat_number || seatId;
+        if (!confirm(`Cancel booking for Seat #${seatNumber}?`)) return;
+        try {
+          const res  = await fetch(`/api/seats/${seatId}/unbook`, { method: "DELETE", headers: { Authorization: `Bearer ${authToken}` } });
+          const data = await res.json();
+          if (!res.ok) { showToast(data.error || "Could not cancel.", "error"); return; }
+          myBookings = myBookings.filter(b => b.id !== seatId);
+          showToast(`Seat #${seatNumber} cancelled. Pick another!`, "success");
+          loadSeats();
+        } catch { showToast("Network error.", "error"); }
+      }
+
+      // =====================================================
+      //  TOAST
+      // =====================================================
+      let toastTimer;
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `toast ${type} show`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+      }
+
+      // Enter key support for auth forms
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        const activeSection = document.getElementById("auth-section");
+        if (!activeSection.classList.contains("active")) return;
+        if (!document.getElementById("form-login").classList.contains("hidden")) handleLogin();
+        else handleRegister();
+      });
+
+      init();
     </script>
   </body>
 </html>
